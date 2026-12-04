@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum QuestionType {
+  RATING_5
+  YES_NO
+  TEXT
+}
+
+model Question {
+  id         String       @id @default(uuid())
+  prompt     String
+  type       QuestionType @default(RATING_5)
+  isRequired Boolean      @default(true)
+  isActive   Boolean      @default(true)
+  order      Int
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([isActive, order])
+}
+
+model Feedback {
+  id            String   @id @default(uuid())
+  overallRating Int
+  comment       String?
+  patientName   String?
+  contactInfo   String?
+  needsAction   Boolean  @default(false)
+  isResolved    Boolean  @default(false)
+  answers       Json
+  createdAt     DateTime @default(now())
+
+  @@index([needsAction, isResolved])
+  @@index([createdAt(sort: Desc)])
+}
